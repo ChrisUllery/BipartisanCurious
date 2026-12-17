@@ -16,7 +16,7 @@ OUTPUT_FILE = (
     / "member_historical_summaries_115_119.csv"
 )
 
-LATEST_DATA_DATE = pd.Timestamp("2026-09-16")
+
 
 
 # Presidential periods are based on the date of the roll call,
@@ -52,7 +52,7 @@ PRESIDENTIAL_PERIODS = [
         "period_id": "trump_2",
         "period_label": "Trump II",
         "start_date": pd.Timestamp("2025-01-20"),
-        "end_date": LATEST_DATA_DATE,
+        "end_date": None,
         "partial_period": True,
     },
 ]
@@ -398,6 +398,7 @@ def main():
     )
 
     df = load_alignment_data()
+    latest_data_date = df["action_date_parsed"].max()
 
     print(
         f"Member-vote rows loaded: {len(df):,}"
@@ -487,7 +488,7 @@ def main():
             start_date=start_date,
             end_date=end_date,
             partial_period=(
-                end_date == LATEST_DATA_DATE
+                end_date == latest_data_date
             ),
         )
 
@@ -577,7 +578,7 @@ def main():
                 start_date=start_date,
                 end_date=end_date,
                 partial_period=(
-                    end_date == LATEST_DATA_DATE
+                    end_date == latest_data_date
                 ),
             )
 
@@ -598,13 +599,14 @@ def main():
     print("--------------------")
 
     for config in PRESIDENTIAL_PERIODS:
+        end_date = config["end_date"] or latest_data_date
         summary = summarize_period(
             df=df,
             period_type="presidential",
             period_id=config["period_id"],
             period_label=config["period_label"],
             start_date=config["start_date"],
-            end_date=config["end_date"],
+            end_date=end_date,
             partial_period=config["partial_period"],
         )
 
@@ -613,7 +615,7 @@ def main():
         print(
             f"{config['period_label']}: "
             f"{config['start_date'].date()} to "
-            f"{config['end_date'].date()} | "
+            f"{end_date.date()} | "
             f"{len(summary):,} members"
         )
 
